@@ -449,7 +449,7 @@ function render() {
     {key: "code", label: "Code", cls: "tag"},
     {key: "sources", label: "Sources", cls: "tag"},
     {key: "verdict", label: "Verdict", cls: "tag", fmt: i => dot(i) + LABELS[D.verdicts[i]][0]},
-    {key: "n_code", label: "RUM du code", fmt: int},
+    {key: "n_code", label: "RUM du code", fmt: small},
     {key: "n_exact", label: "dont terme vu", fmt: small},
     {key: "n_cat", label: "vu sous la catégorie", fmt: small},
     {key: "n_tous", label: "vu tous codes", fmt: small},
@@ -477,12 +477,12 @@ function render() {
     .sort((a, b) => order(a.source) - order(b.source));
   table("t-sources", [
     {key: "source", label: "Source", cls: "text"},
-    {key: "n_paires", label: "Paires (RUM, code)", fmt: int},
+    {key: "n_paires", label: "Paires (RUM, code)", fmt: small},
     {key: "couverture", label: "Couvertes par la source", fmt: bar, cls: "bar"},
-    {key: "n_retrouvees", label: "Retrouvées", fmt: int},
+    {key: "n_retrouvees", label: "Retrouvées", fmt: small},
     {key: P, label: covered ? "% des couvertes" : "% de toutes", fmt: bar, cls: "bar"},
     {key: "n_retrouvees_seule", label: "Retrouvées par cette seule source",
-     fmt: (v, r) => r.source === "tous" || v == null ? "–" : int(v)},
+     fmt: (v, r) => r.source === "tous" || v == null ? "–" : small(v)},
   ], rum, {current: r => r.source === source});
 
   const types = D.types.filter(r => r.source === source && r.niveau === niveau)
