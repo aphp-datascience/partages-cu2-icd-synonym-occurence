@@ -1,0 +1,28 @@
+[project]
+name = "icd-synonym-occurrence"
+version = "0.1.0"
+description = "PARTAGES CU2 — retrouve-t-on chaque synonyme CIM-10 dans les comptes rendus des séjours codés avec son code ?"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "edsnlp>=0.13",
+    "pandas>=1.5",
+    "pyarrow>=10",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=7",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["synocc"]
+
+[tool.ruff]
+line-length = 88

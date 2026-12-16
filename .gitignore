@@ -1,0 +1,7 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+# Résultats calculés sur des données réelles : ne jamais les versionner.
+out/

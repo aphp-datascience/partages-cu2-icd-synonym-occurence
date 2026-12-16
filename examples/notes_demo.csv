@@ -1,0 +1,12 @@
+note_id,note_type,sejour_id,codes,note_text
+n1,CRH,s1,K802|I10,"Patiente de 62 ans hospitalisée pour colique hépatique.
+Échographie : lithiase vésiculaire sans signe de cholécystite.
+Antécédents : HTA essentielle traitée."
+n2,CR-OP,s1,K802|I10,"Cholécystectomie par coelioscopie. Calcul de la vésicule extrait, suites simples."
+n3,CRH,s2,J189|E119,"Patient diabétique (diabète de type 2 sous metformine) admis pour pneumopathie infectieuse du lobe inférieur droit.
+Syndrome fébrile à l'entrée."
+n4,DOC-EVOL,s2,J189|E119,"J3 : apyrexie, amélioration clinique, relais per os de l'antibiothérapie."
+n5,CRH,s3,N179,"Insuffisance rénale aiguë fonctionnelle sur déshydratation, corrigée après réhydratation. Pas d'HTA connue."
+n6,CR-URG,s4,R509,"Syndrome fébrile isolé sans point d'appel, bilan biologique sans anomalie."
+n7,CRH,s5,I10|E119,Suivi d'une HTA essentielle et d'un diabète de type 2 équilibré.
+n8,CR-IMAG,s6,K801,"Scanner abdominal : lithiase vésiculaire, paroi épaissie, aspect de cholécystite aiguë."
