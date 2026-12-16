@@ -51,7 +51,7 @@ Open `out/demo/metrics/rapport.html`.
 
 ### Your reports
 
-One row per document, as a CSV file or a parquet file or folder.
+One row per document, as a **parquet** file or folder.
 
 | column | content |
 |---|---|
@@ -61,8 +61,15 @@ One row per document, as a CSV file or a parquet file or folder.
 | `codes` | ICD-10 codes of the coding unit the document belongs to (principal, related and associated diagnoses together), as a list or a string such as `K802\|I10`. The codes of a unit are the union of those of its documents |
 | `rum_id` | identifier of that coding unit |
 
-Codes may be written `K80.2` or `K802`. A CSV file must be comma-separated, UTF-8, with a header
-row. Texts with commas or line breaks must be quoted, as any CSV export does.
+Codes may be written `K80.2` or `K802`.
+
+**Why parquet.** A CSV file (comma-separated, UTF-8, quoted texts) is also read, but keep it for
+small tests such as the example. On real volumes it is slow and fragile:
+
+- the counting step reads only three columns of a parquet file, but has to read a whole CSV file
+  again, texts included,
+- texts contain line breaks, so a CSV file is parsed on a single core,
+- one badly quoted text shifts the columns of every following row.
 
 **Which coding unit?** The finest you have:
 
@@ -81,15 +88,20 @@ is seldom justified by a single document.
 emergency reports) carry the coding much more than test reports (imaging, pathology, lab). Keep
 them all: the report breaks results down by `note_type`.
 
-A minimal export looks like this (adapt the table names):
+A minimal export with [DuckDB](https://duckdb.org), which writes parquet directly (adapt the
+table names). DuckDB can read a Postgres or MySQL warehouse with `ATTACH`, or CSV files:
 
 ```sql
-select d.document_id as note_id, d.document_type as note_type, d.text as note_text,
-       d.stay_id as sejour_id, c.codes
-from documents d
-join (select stay_id, string_agg(distinct icd10_code, '|') as codes
-      from pmsi_diagnoses group by stay_id) c on c.stay_id = d.stay_id
+COPY (
+    select d.document_id as note_id, d.document_type as note_type, d.text as note_text,
+           d.stay_id as sejour_id, c.codes
+    from documents d
+    join (select stay_id, string_agg(distinct icd10_code, '|') as codes
+          from pmsi_diagnoses group by stay_id) c on c.stay_id = d.stay_id
+) TO 'notes.parquet' (FORMAT parquet);
 ```
+
+On Spark, `spark.sql(query).write.parquet("notes")` does the same and gives a folder.
 
 ### Your synonyms (optional)
 
