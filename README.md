@@ -26,7 +26,7 @@ departments, DIM) and first run on ten years of reports from the AP-HP.
    with a code of the same 3-character category, and with any code.
 4. **Verdicts and report.** Each synonym gets a verdict, and a self-contained HTML page sums it up.
 
-Only term identifiers leave step 2: no text excerpt is ever written to disk.
+The tool never writes any text excerpt: only term identifiers leave step 2.
 
 ## Install
 
@@ -56,9 +56,9 @@ One row per document, as a CSV file or a parquet file or folder.
 | column | content |
 |---|---|
 | `note_id` | document identifier |
-| `note_type` | document type (discharge summary, operative report…), as named in your hospital |
+| `note_type` | document type (discharge summary, operative report…), as named in your hospital. Required, a constant if you have no types |
 | `note_text` | document text |
-| `codes` | ICD-10 codes of the coding unit the document belongs to (principal, related and associated diagnoses together), as a list or a string such as `K802\|I10` |
+| `codes` | ICD-10 codes of the coding unit the document belongs to (principal, related and associated diagnoses together), as a list or a string such as `K802\|I10`. The codes of a unit are the union of those of its documents |
 | `rum_id` | identifier of that coding unit |
 
 Codes may be written `K80.2` or `K802`. A CSV file must be comma-separated, UTF-8, with a header
@@ -93,7 +93,7 @@ join (select stay_id, string_agg(distinct icd10_code, '|') as codes
 
 ### Your synonyms (optional)
 
-A CSV file (`,` or `;`) or a parquet file with these columns:
+A CSV file (UTF-8, `,` or `;`) or a parquet file with these columns:
 
 | column | content |
 |---|---|
@@ -103,7 +103,7 @@ A CSV file (`,` or `;`) or a parquet file with these columns:
 
 The `source` column lets one file hold several lists, which are then reported separately. The
 public source names (`hector`, `thesam`, `aac`, `mistral`, `cepidc`) and `tous` are reserved.
-Several files can be given. Terms shorter than 3 letters or digits are dropped.
+Several files can be given. Terms with fewer than 3 letters or digits are dropped.
 
 ## Run
 
@@ -117,11 +117,13 @@ uv run python -m synocc.run --notes /path/to/notes.parquet \
 | `--local` | local pool(s). Without it, only the public pool is tested |
 | `--no-public` | test the local pool alone |
 | `--unit-col` | column of the coding unit (`rum_id` by default) |
-| `--workers` | parallel search processes. Loading the public pool takes 3 to 4 minutes, once |
+| `--workers` | parallel search processes. Loading the public pool takes a few minutes, once for all processes |
 | `--chunk-notes` | counts are made by slices of units (150 000 documents by default). Lower it if memory runs out |
+| `--min-seen`, `--min-specificity`, `--min-count` | thresholds of the verdicts and of the report, see below |
 
 The search is the long part. It can be interrupted and restarted with the same command: it resumes
-where it stopped. It refuses to resume with a different thesaurus. Empty `out/matches` first.
+where it stopped. It refuses to resume with a different thesaurus: after changing a pool, empty
+`out/matches` first.
 
 ### Outputs
 
@@ -130,10 +132,11 @@ Everything goes to `--out`:
 | file | content | share? |
 |---|---|---|
 | `metrics/synonymes_verdicts_partage.csv` | one row per (source, code, synonym): verdict and sources carrying it, **no counts** | yes |
-| `metrics/rapport.html` | the report. Counts below 10 are masked | after review |
+| `metrics/rapport.html` | the report. Counts of units below 10 are masked (`--min-count`) | after review |
 | `metrics/rappel_par_*.csv`, `metrics/synonymes_resume.csv` | aggregated counts | after review |
 | `metrics/synonymes_detail.parquet`, `metrics/synonymes_verdicts.parquet` | counts per synonym, sometimes very small | no |
 | `matches/` | term identifiers found in each document | no |
+| `thesaurus.parquet` | the merged pools that were searched | if your local pool can be shared |
 
 Check your own rules before anything leaves the hospital.
 
@@ -166,8 +169,8 @@ How to read them:
 
 The report also shows what each source brings on its own:
 
-- **confirmed synonyms absent from the other sources** (per source table),
-- **(unit, code) pairs found by this source only** (last section).
+- **confirmed synonyms absent from the other sources**, in the table by source,
+- **(unit, code) pairs found by this source only**, in the section on the reverse question.
 
 ## The public pool
 
@@ -203,10 +206,11 @@ Other options:
 - **Several periods.** Run each period on its own, then merge their counts in seconds. Periods must
   not share any unit.
   `uv run python -m synocc.metrics --merge out/2022/metrics out/2023/metrics --out out/all/metrics`
-- **HDFS.** `--out` and `--metrics` accept `hdfs://server/path` (with
+- **HDFS.** In the step-by-step modules, `--notes`, `--matches`, `--out` (of `match` and
+  `metrics`) and `--metrics` accept `hdfs://server/path` (with
   `CLASSPATH=$(hadoop classpath --glob)`). The HTML page stays local: name it with
-  `synocc.report --out`.
-- **`match --strip-punctuation`** also searches each term without `, ; : ( ) [ ] "`.
+  `synocc.report --out`. `synocc.run` writes locally only.
+- **`match --strip-punctuation`** also searches each term without `, ; : ( ) [ ] " « »`.
 - **`match --pollution`** turns on edsnlp's pollution removal. It is off by default because it
   hides whole passages from the search.
 - **`synocc.compare --before A --after B`** compares the verdicts of two runs on the same reports.
